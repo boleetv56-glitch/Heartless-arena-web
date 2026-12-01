@@ -150,7 +150,7 @@ h1,h2,h3,.logo{font-family:'Pixelify Sans','Mitr',sans-serif}
   <h1>ฝีมือจริง ต้องพิสูจน์ในสนาม</h1>
   <p>ลำดับขั้น PvP สำหรับ Minecraft Bedrock สไตล์ Java Combat ดวล 1v1 ดวลทีม และ FFA เก็บคะแนนจากคิว Ranked ส่วนเทียร์สูงต้องผ่านเทสเตอร์</p>
   <div class="acts"><a class="btn" href="#rankings">ดูอันดับผู้เล่น</a><a class="btn ghost" href="#join">ขอเข้าลำดับขั้น</a></div>
-  <div class="ip">เซิร์ฟเวอร์ <code id="ipv">play.heartless-arena.example</code><button id="cp" type="button">คัดลอก</button></div>
+  <div class="ip">เซิร์ฟเวอร์ <code id="ipv">mc.svmine.com</code> พอร์ต <code id="portv">10865</code><button id="cp" type="button">คัดลอกไอพี</button></div>
 </div></header>
 <div class="tick" aria-hidden="true"><div id="tk"></div></div>
 <section style="padding:56px 0 72px"><div class="w"><div class="go">
@@ -221,7 +221,7 @@ h1,h2,h3,.logo{font-family:'Pixelify Sans','Mitr',sans-serif}
 </div></section>
 </div>
 
-<div class="w"><footer><span>© 2026 Heartless Arena</span><span>รายชื่อผู้เล่นและสถิติในหน้าอันดับอัปเดตจากเซิร์ฟเวอร์ ส่วนไอพีในหน้านี้เป็นข้อมูลตัวอย่าง</span></footer></div>
+<div class="w"><footer><span>© 2026 Heartless Arena</span><span>รายชื่อผู้เล่นและสถิติในหน้าอันดับอัปเดตจากเซิร์ฟเวอร์</span></footer></div>
 <dialog id="dlg"></dialog>
 
 <script>
@@ -298,7 +298,7 @@ $('lb').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const p=D.
   <div class="pg"><div><b>${ms.length} / ${M.length}</b>โหมดที่ได้เทียร์</div><div><b>${p.w+p.l}</b>เกมทั้งหมด</div><div><b>${chip(bm,p.t[bm])}</b>เทียร์ที่ดีที่สุด</div><div><b>${esc(p.seen)}</b>เห็นล่าสุด</div></div>
   <div class="dl">${M.map(m=>`<div><span class="nmm">${ico(m,20)}${m}</span>${p.t[m]!==undefined?`<b class="tc" style="--c:${C(p.t[m])}">${T[p.t[m]]}</b>`:'<span class="reg">ยังไม่ได้เทส</span>'}</div>`).join('')}</div>
   <div class="df"><span>ข้อมูลจากเซิร์ฟเวอร์</span><form method="dialog"><button class="btn">ปิด</button></form></div>`;$('dlg').showModal()};
-$('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText($('ipv').textContent);b.textContent='คัดลอกแล้ว'}catch(e){getSelection().selectAllChildren($('ipv'));b.textContent='คัดลอกไม่ได้ กดค้างที่ไอพีเพื่อคัดลอก'}setTimeout(()=>b.textContent='คัดลอก',2500)};
+$('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText($('ipv').textContent);b.textContent='คัดลอกแล้ว'}catch(e){getSelection().selectAllChildren($('ipv'));b.textContent='คัดลอกไม่ได้ กดค้างที่ไอพีเพื่อคัดลอก'}setTimeout(()=>b.textContent='คัดลอกไอพี',2500)};
 $('tb').innerHTML=T.map((t,i)=>`<tr data-i="${i}" tabindex="0" style="--c:${C(i)}"><td><span class="bd" style="--c:${C(i)}">${t}</span></td><td>${RG[i]}</td><td>${P[i]}</td></tr>`).join('');
 function sel(i){document.querySelectorAll('#tb tr').forEach(r=>r.setAttribute('aria-selected',r.dataset.i==i));$('sel').style.setProperty('--c',C(i));$('sel').innerHTML=`<b>${T[i]}</b>${i%2?'ครึ่งล่าง':'ครึ่งบน'}ของ Tier ${Math.floor(i/2)+1} คะแนน ${RG[i]} ให้ ${P[i]} แต้ม Overall Tier ต่อคิท`}
 $('tb').onclick=e=>{const r=e.target.closest('tr');if(r)sel(r.dataset.i)};
