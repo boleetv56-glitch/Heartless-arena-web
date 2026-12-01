@@ -234,7 +234,9 @@ let D=[],state='loading';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ago=v=>{if(v==null||v==='')return '-';let ms=typeof v==='number'?(v<1e12?v*1000:v):Date.parse(v);if(isNaN(ms))return String(v);
  const m=Math.max(0,Math.round((Date.now()-ms)/60000));if(m<2)return 'เมื่อสักครู่';if(m<60)return m+' นาทีที่แล้ว';const h=Math.round(m/60);if(h<24)return h+' ชม. ที่แล้ว';const d=Math.round(h/24);return d<2?'เมื่อวาน':d<7?d+' วันก่อน':'นานกว่า 1 สัปดาห์'};
-const norm=p=>{const t={};M.forEach(m=>{const v=p.t&&p.t[m];if(Number.isInteger(v)&&v>=0&&v<=9)t[m]=v});
+const ALIAS={uhcc:'UHC',axee:'Axe',tntcart:'Cart',spearmace:'Spear'};
+const MAP=Object.fromEntries(M.map(m=>[m.toLowerCase(),m]));
+const norm=p=>{const t={};Object.entries(p.t||{}).forEach(([k,v])=>{const key=k.toLowerCase().replace(/_ranked$/,''),m=ALIAS[key]||MAP[key];if(m&&Number.isInteger(v)&&v>=0&&v<=9&&(!(m in t)||v<t[m]))t[m]=v});
  const w=+p.w||0,l=+p.l||0;
  return{name:String(p.name||'?'),region:String(p.region||'-'),t,pts:Object.values(t).reduce((a,x)=>a+P[x],0),w,l,seen:ago(p.seen)}};
 async function load(){
