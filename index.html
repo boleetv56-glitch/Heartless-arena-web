@@ -99,6 +99,7 @@ footer{padding:28px 0;color:var(--muted);font-size:14px;display:flex;justify-con
 .r1 .rn{color:#f2b632}.r2 .rn{color:#c3c9d4}.r3 .rn{color:#cd7f32}
 .av{width:46px;height:46px;border:2px solid rgba(0,0,0,.6);display:block;background:#000}.av svg{display:block;width:100%;height:100%}
 .av.big{width:84px;height:84px}
+.av{position:relative}.av .sk{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;background:#1b2433}.av .sk:not(.ok){display:none}
 .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .l1 b{font-size:18px}.pt{font:700 20px 'Pixelify Sans';font-style:normal;color:var(--t1)}
 .l2{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--muted);font-size:14px;align-items:center}
@@ -238,7 +239,7 @@ const ALIAS={uhcc:'UHC',axee:'Axe',tntcart:'Cart',spearmace:'Spear'};
 const MAP=Object.fromEntries(M.map(m=>[m.toLowerCase(),m]));
 const norm=p=>{const t={};Object.entries(p.t||{}).forEach(([k,v])=>{const key=k.toLowerCase().replace(/_ranked$/,''),m=ALIAS[key]||MAP[key];if(m&&Number.isInteger(v)&&v>=0&&v<=9&&(!(m in t)||v<t[m]))t[m]=v});
  const w=+p.w||0,l=+p.l||0;
- return{name:String(p.name||'?'),region:String(p.region||'-'),t,pts:Object.values(t).reduce((a,x)=>a+P[x],0),w,l,seen:ago(p.seen)}};
+ return{name:String(p.name||'?'),region:String(p.region||'-'),t,pts:Object.values(t).reduce((a,x)=>a+P[x],0),w,l,seen:ago(p.seen),skin:typeof p.skin==='string'&&/^[0-9a-f]{6,16}$/i.test(p.skin)?p.skin:null}};
 async function load(){
  try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
   const j=await r.json();D=(j.players||[]).map(norm).filter(p=>Object.keys(p.t).length);state='ok'}
@@ -261,6 +262,19 @@ const face=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;const hue
   const f=y<3?`hsl(${hue},45%,${22+((h>>>(x+y))&1)*8}%)`:(v?`hsl(${(hue+30)%360},40%,66%)`:`hsl(${hue},35%,42%)`);
   r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/><rect x="${7-x}" y="${y}" width="1" height="1" fill="${f}"/>`}
  return `<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const SKB=API.replace(/players$/,'skin/');
+const SK={};
+function skinBust(url){return SK[url]||(SK[url]=new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>no();
+ im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight;if(W!==64||(H!==64&&H!==32))return no();
+  const s=document.createElement('canvas');s.width=W;s.height=H;const sc=s.getContext('2d',{willReadFrequently:true});sc.drawImage(im,0,0);
+  const slim=H===64&&sc.getImageData(54,20,2,12).data.every((v,i)=>i%4!==3||v===0),aw=slim?3:4;
+  const o=document.createElement('canvas');o.width=o.height=12;const c=o.getContext('2d');c.imageSmoothingEnabled=false;
+  const d=(sx,sy,w,h,dx,dy,flip)=>{if(flip){c.save();c.translate(dx+w,dy);c.scale(-1,1);c.drawImage(s,sx,sy,w,h,0,0,w,h);c.restore()}else c.drawImage(s,sx,sy,w,h,dx,dy,w,h)};
+  d(20,20,8,12,2,8);d(44,20,aw,12,slim?-1:-2,8);
+  if(H===64){d(36,52,aw,12,10,8);d(20,36,8,12,2,8);d(44,36,aw,12,slim?-1:-2,8);d(52,52,aw,12,10,8)}else d(44,20,aw,12,10,8,true);
+  d(8,8,8,8,2,0);d(40,8,8,8,2,0);ok(o)}catch(e){no()}};im.src=url}))}
+const hydrate=()=>document.querySelectorAll('canvas.sk:not(.ok)').forEach(cv=>{skinBust(cv.dataset.u).then(o=>{cv.getContext('2d').drawImage(o,0,0);cv.classList.add('ok')}).catch(()=>{})});
+const av=p=>face(p.name)+(p.skin?`<canvas class="sk" width="12" height="12" data-u="${esc(SKB+encodeURIComponent(p.name)+'?v='+p.skin)}"></canvas>`:'');
 const chip=(m,t)=>`<span class="ch">${ico(m,18)}<b class="tc" style="--c:${C(t)}">${T[t]}</b></span>`;
 let mode='Overall',shown=10;
 const tabs=['Overall',...M];
@@ -285,19 +299,20 @@ function render(){
     const ls=mode==='Overall'?ms:[mode];
     const c=ls.slice(0,6).map(m=>chip(m,p.t[m])).join('')+(ls.length>6?`<span class="mx">+${ls.length-6}</span>`:'');
     const pts=mode==='Overall'?p.pts:P[p.t[mode]];
-    return `<li class="${r<4?'r'+r:''}"><button type="button" data-n="${esc(p.name)}"><span class="rn">${r}</span><span class="av">${face(p.name)}</span><span><span class="l1"><b>${esc(p.name)}</b><em class="pt">${pts}</em></span><span class="l2"><span class="wn">${p.w}W</span><span class="ls">${p.l}L</span><span>${(p.w/(p.w+p.l)*100).toFixed(1)}%</span><span>${p.w+p.l} เกม</span><span class="reg">${esc(p.region)}</span></span><span class="chips">${c}</span></span></button></li>`}).join('')||`<li style="padding:20px;color:var(--muted)">${state==='loading'?'กำลังโหลดข้อมูล...':state==='error'?'โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง':D.length?'ไม่พบผู้เล่น ลองตรวจตัวสะกด':'ยังไม่มีผู้เล่นในอันดับ ขอเทสเพื่อเป็นคนแรก'}</li>`;
+    return `<li class="${r<4?'r'+r:''}"><button type="button" data-n="${esc(p.name)}"><span class="rn">${r}</span><span class="av">${av(p)}</span><span><span class="l1"><b>${esc(p.name)}</b><em class="pt">${pts}</em></span><span class="l2"><span class="wn">${p.w}W</span><span class="ls">${p.l}L</span><span>${(p.w/(p.w+p.l)*100).toFixed(1)}%</span><span>${p.w+p.l} เกม</span><span class="reg">${esc(p.region)}</span></span><span class="chips">${c}</span></span></button></li>`}).join('')||`<li style="padding:20px;color:var(--muted)">${state==='loading'?'กำลังโหลดข้อมูล...':state==='error'?'โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง':D.length?'ไม่พบผู้เล่น ลองตรวจตัวสะกด':'ยังไม่มีผู้เล่นในอันดับ ขอเทสเพื่อเป็นคนแรก'}</li>`;
   $('more').style.display=L.length>shown?'block':'none';
+  hydrate()
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;shown=10;render();b.scrollIntoView({inline:'center',block:'nearest'})}};
 $('q').oninput=()=>{shown=10;render()};
 $('more').onclick=()=>{shown+=10;render()};
 $('lb').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const p=D.find(x=>x.name===b.dataset.n);
   const ms=M.filter(m=>p.t[m]!==undefined).sort((a,b)=>p.t[a]-p.t[b]),bm=ms[0];
-  $('dlg').innerHTML=`<div class="pf"><span class="av big">${face(p.name)}</span><div><h3>${esc(p.name)}</h3><span class="reg">${esc(p.region)}</span></div></div>
+  $('dlg').innerHTML=`<div class="pf"><span class="av big">${av(p)}</span><div><h3>${esc(p.name)}</h3><span class="reg">${esc(p.region)}</span></div></div>
   <div class="pp"><b>${p.pts}</b>คะแนนรวม จาก ${ms.length} โหมดที่ได้เทียร์</div>
   <div class="pg"><div><b>${ms.length} / ${M.length}</b>โหมดที่ได้เทียร์</div><div><b>${p.w+p.l}</b>เกมทั้งหมด</div><div><b>${chip(bm,p.t[bm])}</b>เทียร์ที่ดีที่สุด</div><div><b>${esc(p.seen)}</b>เห็นล่าสุด</div></div>
   <div class="dl">${M.map(m=>`<div><span class="nmm">${ico(m,20)}${m}</span>${p.t[m]!==undefined?`<b class="tc" style="--c:${C(p.t[m])}">${T[p.t[m]]}</b>`:'<span class="reg">ยังไม่ได้เทส</span>'}</div>`).join('')}</div>
-  <div class="df"><span>ข้อมูลจากเซิร์ฟเวอร์</span><form method="dialog"><button class="btn">ปิด</button></form></div>`;$('dlg').showModal()};
+  <div class="df"><span>ข้อมูลจากเซิร์ฟเวอร์</span><form method="dialog"><button class="btn">ปิด</button></form></div>`;hydrate();$('dlg').showModal()};
 $('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText($('ipv').textContent);b.textContent='คัดลอกแล้ว'}catch(e){getSelection().selectAllChildren($('ipv'));b.textContent='คัดลอกไม่ได้ กดค้างที่ไอพีเพื่อคัดลอก'}setTimeout(()=>b.textContent='คัดลอกไอพี',2500)};
 $('tb').innerHTML=T.map((t,i)=>`<tr data-i="${i}" tabindex="0" style="--c:${C(i)}"><td><span class="bd" style="--c:${C(i)}">${t}</span></td><td>${RG[i]}</td><td>${P[i]}</td></tr>`).join('');
 function sel(i){document.querySelectorAll('#tb tr').forEach(r=>r.setAttribute('aria-selected',r.dataset.i==i));$('sel').style.setProperty('--c',C(i));$('sel').innerHTML=`<b>${T[i]}</b>${i%2?'ครึ่งล่าง':'ครึ่งบน'}ของ Tier ${Math.floor(i/2)+1} คะแนน ${RG[i]} ให้ ${P[i]} แต้ม Overall Tier ต่อคิท`}
